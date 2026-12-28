@@ -1,0 +1,118 @@
+# Companies job-radar watches.
+# ats:   the applicant tracking system the company uses (greenhouse | lever)
+# token: the company's ID in that system
+#   greenhouse -> https://boards-api.greenhouse.io/v1/boards/{token}/jobs
+#   lever      -> https://api.lever.co/v0/postings/{token}?mode=json
+#
+# Every entry below was checked on 2026-12-28: the token answers,
+# and the company had open roles located in Israel that day.
+# "il_roles" is how many of its open roles were in Israel then (for context only).
+
+companies:
+  # Cybersecurity
+  - name: Wiz
+    ats: greenhouse
+    token: wizinc
+    il_roles: 26
+  - name: Cato Networks
+    ats: greenhouse
+    token: catonetworks
+    il_roles: 44
+  - name: SentinelOne
+    ats: greenhouse
+    token: sentinellabs
+    il_roles: 15
+  - name: Axonius
+    ats: greenhouse
+    token: axonius
+    il_roles: 8
+  - name: Orca Security
+    ats: greenhouse
+    token: orcasecurity
+    il_roles: 2
+  - name: BigID
+    ats: greenhouse
+    token: bigid
+    il_roles: 3
+  - name: Transmit Security
+    ats: greenhouse
+    token: transmitsecurity
+    il_roles: 3
+  - name: Island
+    ats: greenhouse
+    token: island
+    il_roles: 1
+  - name: Torq
+    ats: greenhouse
+    token: torq
+    il_roles: 3
+  - name: Zscaler
+    ats: greenhouse
+    token: zscaler
+    il_roles: 1
+
+  # Fintech and e-commerce
+  - name: Payoneer
+    ats: greenhouse
+    token: payoneer
+    il_roles: 23
+  - name: Riskified
+    ats: greenhouse
+    token: riskified
+    il_roles: 21
+  - name: Forter
+    ats: greenhouse
+    token: forter
+    il_roles: 3
+  - name: Yotpo
+    ats: greenhouse
+    token: yotpo
+    il_roles: 3
+
+  # Data, developer tools and infrastructure
+  - name: JFrog
+    ats: greenhouse
+    token: jfrog
+    il_roles: 21
+  - name: AppsFlyer
+    ats: greenhouse
+    token: appsflyer
+    il_roles: 16
+  - name: Similarweb
+    ats: greenhouse
+    token: similarweb
+    il_roles: 16
+  - name: Datadog
+    ats: greenhouse
+    token: datadog
+    il_roles: 2
+  - name: Cloudinary
+    ats: lever
+    token: cloudinary
+    il_roles: 8
+
+  # Software, SaaS and consumer
+  - name: NICE
+    ats: greenhouse
+    token: nice
+    il_roles: 17
+  - name: Via
+    ats: greenhouse
+    token: via
+    il_roles: 23
+  - name: Gong
+    ats: greenhouse
+    token: gongio
+    il_roles: 6
+  - name: Taboola
+    ats: greenhouse
+    token: taboola
+    il_roles: 6
+  - name: WalkMe
+    ats: lever
+    token: walkme
+    il_roles: 10
+  - name: Nanit
+    ats: greenhouse
+    token: nanit
+    il_roles: 1
