@@ -7,6 +7,15 @@
 # Every entry below was checked on 2026-12-28: the token answers,
 # and the company had open roles located in Israel that day.
 # "il_roles" is how many of its open roles were in Israel then (for context only).
+#
+# Selection rule (2026-12-28): a company stays on the list only if, in the last
+# year, it posted at least one role in Israel that fits one of:
+#   - a student position needing 1-4 semesters left in the degree
+#   - a junior role asking for 0 to 2-3 years of experience
+#   - an internship, or a role open to 0 to 2-3 years of experience
+# "evidence" names one such role found by web search (the ATS APIs keep no history).
+# Removed on 2026-12-28 for lack of such a role: Orca Security, Island,
+# Transmit Security, Datadog, Cloudinary.
 
 companies:
   # Cybersecurity
@@ -14,105 +23,110 @@ companies:
     ats: greenhouse
     token: wizinc
     il_roles: 26
+    evidence: "Technical Product Associate, Tel Aviv (published Aug 2026)"
   - name: Cato Networks
     ats: greenhouse
     token: catonetworks
     il_roles: 44
+    evidence: "Product Support Engineer - Junior T3 (May 2026); Junior SW Engineer (Nov 2025)"
   - name: SentinelOne
     ats: greenhouse
     token: sentinellabs
     il_roles: 15
+    evidence: "Junior Windows C++ Engineer (Jul 2026)"
   - name: Axonius
     ats: greenhouse
     token: axonius
     il_roles: 8
-  - name: Orca Security
-    ats: greenhouse
-    token: orcasecurity
-    il_roles: 2
+    evidence: "Junior Cloud Infrastructure Engineer (May 2026)"
   - name: BigID
     ats: greenhouse
     token: bigid
     il_roles: 3
-  - name: Transmit Security
-    ats: greenhouse
-    token: transmitsecurity
-    il_roles: 3
-  - name: Island
-    ats: greenhouse
-    token: island
-    il_roles: 1
+    evidence: "Software Engineering Student, at least 2 semesters left (date not confirmed)"
   - name: Torq
     ats: greenhouse
     token: torq
     il_roles: 3
+    evidence: "IT Engineer, junior, 2-3 years (Dec 2026)"
   - name: Zscaler
     ats: greenhouse
     token: zscaler
     il_roles: 1
-
+    evidence: "Application Engineer, Integrations, entry level (open Dec 2026)"
   # Fintech and e-commerce
   - name: Payoneer
     ats: greenhouse
     token: payoneer
     il_roles: 23
+    evidence: "Junior AI Engineer, temporary (Mar 2026)"
   - name: Riskified
     ats: greenhouse
     token: riskified
     il_roles: 21
+    evidence: "Junior Data Scientist (Aug 2026)"
   - name: Forter
     ats: greenhouse
     token: forter
     il_roles: 3
+    evidence: "ML-Ops Analyst and Operations Analyst, student positions (Aug 2026)"
   - name: Yotpo
     ats: greenhouse
     token: yotpo
     il_roles: 3
-
+    evidence: "Product Analyst student; Junior ML Engineer (late 2025, borderline)"
   # Data, developer tools and infrastructure
   - name: JFrog
     ats: greenhouse
     token: jfrog
     il_roles: 21
+    evidence: "Junior Software Engineer - JFrog ML (Dec 2025); Student Software Engineer"
   - name: AppsFlyer
     ats: greenhouse
     token: appsflyer
     il_roles: 16
+    evidence: "Graduate Software Engineer (Jun 2026)"
   - name: Similarweb
     ats: greenhouse
     token: similarweb
     il_roles: 16
-  - name: Datadog
-    ats: greenhouse
-    token: datadog
-    il_roles: 2
-  - name: Cloudinary
-    ats: lever
-    token: cloudinary
-    il_roles: 8
-
+    evidence: "Business Analyst student program, graduating summer 2027 (Feb 2026)"
   # Software, SaaS and consumer
   - name: NICE
     ats: greenhouse
     token: nice
     il_roles: 17
+    evidence: "Software Engineering Student, Raanana (Mar 2026), many student roles"
   - name: Via
     ats: greenhouse
     token: via
     il_roles: 23
+    evidence: "Partner Delivery Engineer, 1+ years (open Dec 2026)"
   - name: Gong
     ats: greenhouse
     token: gongio
     il_roles: 6
+    evidence: "NOC Engineer, student position (Jul 2026)"
   - name: Taboola
     ats: greenhouse
     token: taboola
     il_roles: 6
+    evidence: "Junior Software Engineer, student roles count (Sep 2026)"
   - name: WalkMe
     ats: lever
     token: walkme
     il_roles: 10
+    evidence: "Junior Technical Solution Engineer (Dec 2025, still open)"
   - name: Nanit
     ats: greenhouse
     token: nanit
     il_roles: 1
+    evidence: "QA Engineer, junior, maternity cover (Dec 2026)"
+
+# Waiting: these use Greenhouse's EU host (boards-api.eu.greenhouse.io),
+# which the stage 1 code does not read yet. Token not checked against the API.
+#   - name: Guardz
+#     ats: greenhouse
+#     region: eu
+#     token: guardz
+#     evidence: "Junior Software Engineer, Tel Aviv (open Dec 2026)"
