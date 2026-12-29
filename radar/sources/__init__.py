@@ -24,7 +24,7 @@ def fetch_jobs(company: Company) -> list[Job]:
     """Return every open job of `company`, read from its applicant tracking system.
 
     Raises:
-        FetchError: the board could not be reached or answered with an error.
+        HttpError: the board could not be reached or answered with an error.
         ParseError: the board answered with an unexpected shape.
     """
     return SOURCES[company.ats](company)

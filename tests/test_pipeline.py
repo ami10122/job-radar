@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from radar import main
 from radar.companies import ConfigError, load_companies
-from radar.http_client import FetchError
+from radar.http_client import HttpError
 from radar.models import Company, Job
 from radar.ranking import select_matches
 from radar.report import format_date
@@ -77,7 +77,7 @@ def test_failing_companies_do_not_stop_the_run(monkeypatch: pytest.MonkeyPatch) 
     unreachable = Company(name="Unreachable", ats="lever", token="unreachable")
     changed = Company(name="Changed", ats="lever", token="changed")
     working_job = make_job("Junior Engineer")
-    errors = {"unreachable": FetchError("HTTP 404"), "changed": ParseError("expected a list")}
+    errors = {"unreachable": HttpError("HTTP 404"), "changed": ParseError("expected a list")}
 
     def fake_fetch(company: Company) -> list[Job]:
         if company.token in errors:

@@ -10,6 +10,15 @@ def select_matches(jobs: list[Job]) -> list[Job]:
     return sorted(matches, key=_newest_first_key)
 
 
+def select_new(jobs: list[Job], known_ids: set[str]) -> list[Job]:
+    """Return the jobs whose id is not in `known_ids`, keeping their order.
+
+    "New" is decided by id only, never by date: a job's date can be earlier
+    than the day it appeared (Lever's createdAt), or missing.
+    """
+    return [job for job in jobs if job.job_id not in known_ids]
+
+
 def _newest_first_key(job: Job) -> tuple[bool, float]:
     """Sort key: dated jobs before undated ones, then by date, newest first.
 

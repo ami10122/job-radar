@@ -11,3 +11,6 @@ venv/
 # Editors
 .vscode/
 .idea/
+
+# Local job store (stage 3 commits it from GitHub Actions)
+data/

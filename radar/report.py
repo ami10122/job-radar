@@ -1,8 +1,9 @@
-"""Formats the results of a run as plain text for the console."""
+"""Formats the results of a run as text: a console report and a Telegram alert."""
 
 from zoneinfo import ZoneInfo
 
 from radar.models import Job
+from radar.notify import AlertBlock
 
 DISPLAY_TIME_ZONE = ZoneInfo("Asia/Jerusalem")
 """Dates are shown as they fall in Israel, whatever zone the source used."""
@@ -10,13 +11,21 @@ DISPLAY_TIME_ZONE = ZoneInfo("Asia/Jerusalem")
 DATE_FORMAT = "%Y-%m-%d"
 """How a publication date is printed: year-month-day."""
 
-UNKNOWN_DATE = "date unknown"
-"""Printed in place of the date when the source gave none."""
+UNKNOWN_DATE = "????-??-??"
+"""Printed in place of the date when the source gave none. Has no words, because
+the same job line appears in the English console report and the Hebrew alert."""
+
 FIELD_SEPARATOR = " | "
 """Separates company, title, location and date on a job's first line."""
 
 LINK_INDENT = "  "
-"""Indent of a job's second line (its link), so jobs read as blocks."""
+"""Indent of a job's second line (its link), and of each failed company."""
+
+ALERT_HEADER_ONE = "משרה חדשה אחת שמתאימה לך"
+"""First block of a Telegram alert that carries one job. The alert is read by the owner, in Hebrew."""
+
+ALERT_HEADER_MANY = "{count} משרות חדשות שמתאימות לך"
+"""First block of a Telegram alert that carries several jobs."""
 
 
 def format_date(job: Job) -> str:
@@ -32,16 +41,40 @@ def format_job(job: Job) -> str:
     return f"{summary}\n{LINK_INDENT}{job.url}"
 
 
-def format_report(matches: list[Job], failures: dict[str, str]) -> str:
-    """Return the full run summary: matching jobs first, then companies that failed.
+def format_failures(failures: dict[str, str]) -> list[str]:
+    """Return one indented "name: reason" line per failed company."""
+    return [f"{LINK_INDENT}{name}: {reason}" for name, reason in failures.items()]
+
+
+def format_report(new_matches: list[Job], match_count: int, failures: dict[str, str]) -> str:
+    """Return the console summary of a run: new matching jobs, then failed companies.
 
     Args:
-        matches: jobs that fit the profile, in the order to print them.
+        new_matches: matching jobs not seen in any earlier run, in print order.
+        match_count: all matching jobs open now, new or not.
         failures: company name -> reason, for companies that could not be read.
     """
-    lines = [f"Matching jobs: {len(matches)}"]
-    lines.extend(format_job(job) for job in matches)
+    lines = [f"Matching jobs open now: {match_count}, new since the last run: {len(new_matches)}"]
+    lines.extend(format_job(job) for job in new_matches)
     if failures:
         lines.append(f"\nCompanies that failed: {len(failures)}")
-        lines.extend(f"{LINK_INDENT}{name}: {reason}" for name, reason in failures.items())
+        lines.extend(format_failures(failures))
     return "\n".join(lines)
+
+
+def format_alert(new_matches: list[Job]) -> list[AlertBlock]:
+    """Return the blocks of a Telegram alert: a header, then one block per job.
+
+    Blocks are kept apart (not joined) so the sender can split a long alert
+    between jobs, never inside one. Failed companies are not part of the
+    alert; they show in the console report and in the run's exit status.
+    """
+    header = AlertBlock(_alert_header(len(new_matches)))
+    return [header, *(AlertBlock(format_job(job), (job.job_id,)) for job in new_matches)]
+
+
+def _alert_header(job_count: int) -> str:
+    """Return the alert's first line, in the grammatical form for `job_count` jobs."""
+    if job_count == 1:
+        return ALERT_HEADER_ONE
+    return ALERT_HEADER_MANY.format(count=job_count)
