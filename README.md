@@ -1,5 +1,7 @@
 # job-radar
 
+**מדריך מלא בעברית:** [docs/guide-he.md](docs/guide-he.md)
+
 A personal tool that checks the careers pages of selected companies, finds open student and junior roles in Israel, and (from stage 2) sends a Telegram alert when a new one appears.
 
 It reads only the public job-board APIs that applicant tracking systems publish for third-party use (Greenhouse and Lever). It does not scrape LinkedIn or job sites.
