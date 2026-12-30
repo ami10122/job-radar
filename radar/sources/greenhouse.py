@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import quote
 
 from radar import http_client
-from radar.models import Ats, Company, Job, Region
+from radar.models import Company, Job, Region
 from radar.sources.parsing import (
     INVALID_DATE_ERRORS,
     RawJob,
@@ -61,7 +61,7 @@ def parse_jobs(payload: Any, company: Company) -> list[Job]:
 def _to_job(raw_job: RawJob, company: Company) -> Job:
     """Turn one job object from the Greenhouse response into a Job."""
     return Job(
-        job_id=f"{Ats.GREENHOUSE}:{company.token}:{raw_job['id']}",
+        job_id=f"{company.job_id_prefix}{raw_job['id']}",
         company_name=company.name,
         title=raw_job["title"].strip(),
         location=raw_job["location"]["name"],

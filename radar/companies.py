@@ -40,14 +40,17 @@ def _read_entries(path: Path) -> list[dict[str, Any]]:
 
 
 def _check_no_duplicates(companies: list[Company]) -> None:
-    """Raise ConfigError if two entries share a name or point at the same board.
+    """Raise ConfigError if two entries share a name or a board.
 
     Names must be unique because the report keys failures by company name.
+    A board is its ATS and token, whatever the region: job ids do not hold
+    the region (Company.job_id_prefix), so the same token in two regions
+    would mix up two boards' jobs.
     """
     seen_names: set[str] = set()
-    seen_boards: set[tuple[str, str, str]] = set()
+    seen_boards: set[str] = set()
     for company in companies:
-        board = (company.ats, company.region, company.token)
+        board = company.job_id_prefix
         if company.name in seen_names:
             raise ConfigError(f"the name {company.name} is listed twice")
         if board in seen_boards:

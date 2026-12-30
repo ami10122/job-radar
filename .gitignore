@@ -12,5 +12,5 @@ venv/
 .vscode/
 .idea/
 
-# Local job store (stage 3 commits it from GitHub Actions)
-data/
+# A half-written memory file, left only if a run is killed mid-write
+data/*.tmp

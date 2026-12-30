@@ -1,4 +1,9 @@
-pydantic>=2.6
-PyYAML>=6.0
-requests>=2.31
-pytest>=8.0
+# Exact versions the code and tests were checked with, so the daily run on
+# GitHub Actions installs the same ones. Raise them on purpose, after the
+# tests pass with newer versions.
+pydantic==2.13.5
+PyYAML==6.0.3
+requests==2.34.2
+urllib3==2.8.0
+python-dotenv==1.2.3
+pytest==9.1.1

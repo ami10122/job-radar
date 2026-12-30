@@ -9,7 +9,7 @@ from typing import Any
 from urllib.parse import quote
 
 from radar import http_client
-from radar.models import Ats, Company, Job, Region
+from radar.models import Company, Job, Region
 from radar.sources.parsing import (
     INVALID_DATE_ERRORS,
     RawJob,
@@ -63,7 +63,7 @@ def _to_job(posting: RawJob, company: Company) -> Job:
     """Turn one posting from the Lever response into a Job."""
     categories = posting.get("categories") or {}
     return Job(
-        job_id=f"{Ats.LEVER}:{company.token}:{posting['id']}",
+        job_id=f"{company.job_id_prefix}{posting['id']}",
         company_name=company.name,
         title=posting["text"].strip(),
         location=_location_text(categories),

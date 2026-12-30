@@ -67,6 +67,17 @@ def test_loader_rejects_the_same_name_twice(tmp_path: Path) -> None:
         load_companies(config)
 
 
+def test_loader_rejects_the_same_token_in_two_regions(tmp_path: Path) -> None:
+    config = write_config(
+        tmp_path,
+        "companies:\n  - name: One\n    ats: lever\n    token: same\n"
+        "  - name: Two\n    ats: lever\n    token: same\n    region: eu\n",
+    )
+
+    with pytest.raises(ConfigError, match="listed twice"):
+        load_companies(config)
+
+
 def test_loader_rejects_a_file_without_a_list(tmp_path: Path) -> None:
     with pytest.raises(ConfigError):
         load_companies(write_config(tmp_path, ""))

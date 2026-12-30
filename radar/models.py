@@ -6,7 +6,7 @@ so filtering and reporting never need to know where a job came from.
 Models are frozen (immutable and hashable), so jobs can later go in sets.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, HttpUrl
@@ -42,6 +42,11 @@ class Company(BaseModel):
 
     region: Region = Region.US
 
+    @property
+    def job_id_prefix(self) -> str:
+        """The start of the job_id of every job on this board: "<ats>:<token>:"."""
+        return f"{self.ats}:{self.token}:"
+
     il_roles: int | None = None
     """Note for readers: open roles in Israel when the entry was checked. Not used by code."""
 
@@ -55,10 +60,10 @@ class Job(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     job_id: str
-    """Unique across all sources, in the form "<ats>:<token>:<id in that ats>".
+    """Unique across all sources: Company.job_id_prefix + the job's id in its ATS.
 
-    It changes if a company's token changes, which would make its jobs look
-    new again; revisit before stage 2 stores which jobs were already seen.
+    If a company's token in companies.yaml changes, the ids of all its jobs
+    change too, so every open matching job of that company is announced again.
     """
 
     company_name: str
@@ -79,3 +84,29 @@ class Job(BaseModel):
     """When the job went up, in UTC. Greenhouse: `first_published`. Lever: `createdAt`,
     which is when the posting was created and can be earlier than its publication.
     Use it for ordering and display only, never to decide what is new."""
+
+
+class AnnouncedJob(BaseModel):
+    """A job already sent to Telegram that was still open on its board at the last run.
+
+    This is what job-radar remembers between runs (see radar/store.py): just
+    enough to never announce the same job twice, plus a title and link so a
+    person reading the file knows what each line is.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    job_id: str
+    company_name: str
+    """For a person reading the file. Which board a job belongs to is read from job_id."""
+
+    announced_on: date
+    """The day (UTC) Telegram accepted the message carrying this job."""
+
+    title: str
+    url: str
+
+    missing_runs: int = 0
+    """Runs in a row whose read of this job's board did not show it. The job is
+    forgotten only after a few such runs (see radar/memory.py), because boards
+    sometimes hide a posting for a day while it is edited."""

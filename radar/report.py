@@ -22,10 +22,23 @@ LINK_INDENT = "  "
 """Indent of a job's second line (its link), and of each failed company."""
 
 ALERT_HEADER_ONE = "משרה חדשה אחת שמתאימה לך"
-"""First block of a Telegram alert that carries one job. The alert is read by the owner, in Hebrew."""
+"""First block of a Telegram alert that carries one job. Alerts are in Hebrew, for the owner."""
 
 ALERT_HEADER_MANY = "{count} משרות חדשות שמתאימות לך"
 """First block of a Telegram alert that carries several jobs."""
+
+HELD_BACK_NOTE = "ועוד {count} משרות יישלחו בריצה הבאה."
+"""Closes an alert that hit the per-run cap, so no one thinks the rest were dropped."""
+
+FAILURE_NOTICE_HEADER = "לא הצלחתי לקרוא את דפי המשרות של:"
+"""Heads the Telegram notice listing companies whose board failed in this run.
+Sent only when a company starts failing; see radar/main.py."""
+
+FAILURE_NOTICE_HINT = (
+    "לא אזכיר את זה שוב כל עוד זה נמשך. "
+    "אם זה לא מסתדר תוך כמה ימים, כנראה שהמזהה ב-companies.yaml השתנה."
+)
+"""Closes the failure notice: it will not repeat daily, and what a lasting failure usually means."""
 
 
 def format_date(job: Job) -> str:
@@ -62,15 +75,21 @@ def format_report(new_matches: list[Job], match_count: int, failures: dict[str, 
     return "\n".join(lines)
 
 
-def format_alert(new_matches: list[Job]) -> list[AlertBlock]:
-    """Return the blocks of a Telegram alert: a header, then one block per job.
+def format_alert(new_matches: list[Job], held_back: int = 0) -> list[AlertBlock]:
+    """Return the blocks of a Telegram alert: a header, one block per job, then a note.
 
     Blocks are kept apart (not joined) so the sender can split a long alert
     between jobs, never inside one. Failed companies are not part of the
-    alert; they show in the console report and in the run's exit status.
+    alert; they get their own notice (format_failure_notice).
+
+    Args:
+        held_back: new jobs left for the next run because of the per-run cap.
     """
-    header = AlertBlock(_alert_header(len(new_matches)))
-    return [header, *(AlertBlock(format_job(job), (job.job_id,)) for job in new_matches)]
+    blocks = [AlertBlock(_alert_header(len(new_matches)))]
+    blocks.extend(AlertBlock(format_job(job), (job.job_id,)) for job in new_matches)
+    if held_back:
+        blocks.append(AlertBlock(HELD_BACK_NOTE.format(count=held_back)))
+    return blocks
 
 
 def _alert_header(job_count: int) -> str:
@@ -78,3 +97,8 @@ def _alert_header(job_count: int) -> str:
     if job_count == 1:
         return ALERT_HEADER_ONE
     return ALERT_HEADER_MANY.format(count=job_count)
+
+
+def format_failure_notice(failures: dict[str, str]) -> str:
+    """Return the Telegram notice about companies that could not be read this run."""
+    return "\n".join([FAILURE_NOTICE_HEADER, *format_failures(failures), FAILURE_NOTICE_HINT])

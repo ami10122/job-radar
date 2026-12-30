@@ -165,7 +165,9 @@ def _build_pattern(
     return re.compile("|".join(branches))
 
 
-_ENTRY_LEVEL_PATTERN = _build_pattern(ENTRY_LEVEL_TERMS, HEBREW_ENTRY_LEVEL_TERMS, allow_plural=True)
+_ENTRY_LEVEL_PATTERN = _build_pattern(
+    ENTRY_LEVEL_TERMS, HEBREW_ENTRY_LEVEL_TERMS, allow_plural=True
+)
 _SENIOR_PATTERN = _build_pattern(SENIOR_TERMS)
 _ISRAEL_LOCATION_PATTERN = _build_pattern(ISRAEL_LOCATION_TERMS, HEBREW_ISRAEL_LOCATION_TERMS)
 

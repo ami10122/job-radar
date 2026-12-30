@@ -1,0 +1,97 @@
+# Runs job-radar once a day, and saves its memory back to the repository.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+#
+# The run fails (and GitHub emails the repository owner) when the program
+# exits with a non-zero status: no company could be read, a Telegram message
+# could not be sent, or the secrets are missing. See radar/main.py.
+# The tests run in their own workflow (tests.yml), on every push, so a
+# failing test never silences the daily alerts.
+
+name: Daily job radar
+
+on:
+  schedule:
+    # GitHub reads cron in UTC. 08:47 UTC is 10:47 in Israel in winter and
+    # 11:47 in summer. Not on the hour: GitHub delays runs most at :00.
+    - cron: "47 8 * * *"
+  # Lets you start a run by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  # Needed to commit the memory files in data/ back to the repository.
+  contents: write
+
+# Never two runs at once: both would announce the same new jobs.
+concurrency:
+  group: job-radar
+  cancel-in-progress: false
+
+env:
+  MEMORY_FILES: data/announced_jobs.csv data/failed_boards.txt
+  PUSH_ATTEMPTS: 3
+  SECONDS_BETWEEN_PUSH_ATTEMPTS: 5
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # A branch name, not the commit the run was queued at: a run that waited
+      # behind another must start from the memory that run committed.
+      - name: Check out the newest commit of the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Find and announce new jobs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m radar.main
+
+      # Runs even if the step above failed: when a Telegram message failed
+      # halfway, the jobs that did arrive must still be remembered.
+      - name: Save the memory files
+        if: always()
+        run: |
+          existing=""
+          for file in $MEMORY_FILES; do
+            if [ -f "$file" ]; then existing="$existing $file"; fi
+          done
+          if [ -z "$existing" ]; then
+            echo "No memory file was written; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $existing
+          if git diff --cached --quiet; then
+            echo "Memory unchanged; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Update job-radar memory"
+          # The owner may push code during a run; then rebase onto it and try again.
+          # "-X theirs" keeps this run's version of a conflicting line: during a
+          # rebase, "theirs" is the commit being replayed, i.e. today's memory.
+          for attempt in $(seq "$PUSH_ATTEMPTS"); do
+            if git pull --rebase -X theirs && git push; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying."
+            git rebase --abort 2>/dev/null || true
+            sleep "$SECONDS_BETWEEN_PUSH_ATTEMPTS"
+          done
+          echo "Could not push the memory; the jobs sent today will be sent again tomorrow."
+          exit 1
