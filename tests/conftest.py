@@ -16,6 +16,18 @@ def load_fixture(file_name: str) -> Any:
     return json.loads((FIXTURES_DIR / file_name).read_text(encoding="utf-8"))
 
 
+@pytest.fixture(autouse=True)
+def memory_files_in_a_temporary_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Point every test's memory files at a temporary folder.
+
+    No test may write the real data/ files, which the daily run commits.
+    """
+    from radar import main
+
+    monkeypatch.setattr(main, "MEMORY_FILE", tmp_path / "data" / "announced_jobs.csv")
+    monkeypatch.setattr(main, "FAILED_BOARDS_FILE", tmp_path / "data" / "failed_boards.txt")
+
+
 @pytest.fixture
 def taboola() -> Company:
     """A Greenhouse company, matching tests/fixtures/greenhouse_taboola_jobs.json."""
